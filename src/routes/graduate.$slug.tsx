@@ -7,31 +7,42 @@ import { AvatarFrame } from '#/components/shared/AvatarFrame.tsx'
 import { BadgeChip, TrackChip } from '#/components/shared/BadgeChip.tsx'
 import { SectionReveal } from '#/components/shared/SectionReveal.tsx'
 import { SplitHeadline } from '#/components/shared/SplitHeadline.tsx'
-import { getGraduateBySlug } from '#/server/public.ts'
+import { getGraduateBySlug, getSiteOrigin } from '#/server/public.ts'
 
 export const Route = createFileRoute('/graduate/$slug')({
   loader: async ({ params }) => {
-    const graduate = await getGraduateBySlug({ data: { slug: params.slug } })
+    const [graduate, origin] = await Promise.all([
+      getGraduateBySlug({ data: { slug: params.slug } }),
+      getSiteOrigin(),
+    ])
     if (!graduate) throw notFound()
-    return graduate
+    return { graduate, origin }
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.name} — ITI Class of 2026` },
-          {
-            name: 'description',
-            content: loaderData.bio ?? `${loaderData.name}'s graduation card, ITI Class of 2026.`,
-          },
-          { property: 'og:title', content: `${loaderData.name} — ITI Class of 2026` },
-          {
-            property: 'og:description',
-            content: loaderData.bio ?? 'A graduate of the ITI Class of 2026.',
-          },
-          { property: 'og:type', content: 'profile' },
-        ]
-      : [],
-  }),
+  head: ({ loaderData, params }) => {
+    if (!loaderData) return {}
+    const { graduate, origin } = loaderData
+    // Personalized share image — absolute URL so scrapers can resolve it.
+    const ogImage = `${origin}/api/og/${params.slug}`
+    const pageUrl = `${origin}/graduate/${params.slug}`
+    const title = `${graduate.name} — ITI Class of 2026`
+    const description = graduate.bio ?? `${graduate.name}'s graduation card, ITI Class of 2026.`
+    return {
+      meta: [
+        { title },
+        { name: 'description', content: description },
+        { property: 'og:title', content: title },
+        { property: 'og:description', content: graduate.bio ?? 'A graduate of the ITI Class of 2026.' },
+        { property: 'og:type', content: 'profile' },
+        { property: 'og:url', content: pageUrl },
+        { property: 'og:image', content: ogImage },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:type', content: 'image/png' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:image', content: ogImage },
+      ],
+    }
+  },
   component: GraduateCardPage,
 })
 
@@ -75,7 +86,7 @@ function ShareRow({ name }: { name: string }) {
 }
 
 function GraduateCardPage() {
-  const graduate = Route.useLoaderData()
+  const { graduate } = Route.useLoaderData()
   const reducedMotion = useReducedMotion()
   const feedback = graduate.feedbackReceived[0]
 

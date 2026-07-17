@@ -16,6 +16,7 @@ import { Toaster } from '#/components/ui/sonner.tsx'
 import { getSessionFn } from '#/lib/auth/session.ts'
 import { ThemeProvider } from '#/lib/theme/ThemeProvider.tsx'
 import { getThemeCookie } from '#/lib/theme/theme-cookie.ts'
+import { getSiteOrigin } from '#/server/public.ts'
 
 import appCss from '../styles.css?url'
 
@@ -29,8 +30,14 @@ export const Route = createRootRoute({
     const session = await getSessionFn()
     return { session }
   },
-  loader: () => getThemeCookie(),
-  head: () => ({
+  loader: async () => {
+    const [theme, origin] = await Promise.all([getThemeCookie(), getSiteOrigin()])
+    return { theme, origin }
+  },
+  head: ({ loaderData }) => {
+    const origin = loaderData?.origin ?? ''
+    const ogImage = `${origin}/api/og/_site`
+    return {
     meta: [
       {
         charSet: 'utf-8',
@@ -47,6 +54,19 @@ export const Route = createRootRoute({
         content:
           'The countdown to the ITI Class of 2026 graduation — graduates, memories, and one unforgettable night.',
       },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:title', content: 'ITI Graduation — Class of 2026' },
+      {
+        property: 'og:description',
+        content:
+          'The countdown to the ITI Class of 2026 graduation — graduates, memories, and one unforgettable night.',
+      },
+      { property: 'og:image', content: ogImage },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+      { property: 'og:image:type', content: 'image/png' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:image', content: ogImage },
     ],
     links: [
       {
@@ -58,13 +78,14 @@ export const Route = createRootRoute({
         href: '/favicon.ico',
       },
     ],
-  }),
+    }
+  },
   shellComponent: RootDocument,
   component: RootLayout,
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const theme = Route.useLoaderData()
+  const { theme } = Route.useLoaderData()
   return (
     <html lang="en" className={theme === 'dark' ? 'dark' : undefined} suppressHydrationWarning>
       <head>
@@ -93,7 +114,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 }
 
 function RootLayout() {
-  const theme = Route.useLoaderData()
+  const { theme } = Route.useLoaderData()
   const { session } = Route.useRouteContext()
   const pathname = useLocation({ select: (location) => location.pathname })
 

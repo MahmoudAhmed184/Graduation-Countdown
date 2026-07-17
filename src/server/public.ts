@@ -37,6 +37,25 @@ export const getGraduatesDirectory = createServerFn()
     return rows
   })
 
+/**
+ * Absolute site origin for building canonical / OG-image URLs in route `head()`.
+ * SITE_URL wins (set it in production behind a proxy/CDN); otherwise derive from
+ * the incoming request's forwarded host + protocol. Runs on SSR and on client
+ * navigations (as an RPC), so `head()` always gets an absolute URL.
+ */
+export const getSiteOrigin = createServerFn().handler(async (): Promise<string> => {
+  const envUrl = process.env.SITE_URL?.trim()
+  if (envUrl) return envUrl.replace(/\/+$/, '')
+  try {
+    const { getRequestHost, getRequestProtocol } = await import('@tanstack/react-start/server')
+    const host = getRequestHost()
+    if (host) return `${getRequestProtocol() ?? 'https'}://${host}`
+  } catch {
+    // no request context (e.g. build-time) — fall through to localhost default
+  }
+  return 'http://localhost:3000'
+})
+
 export const getGraduateBySlug = createServerFn()
   .validator(z.object({ slug: z.string().min(1).max(120) }))
   .handler(async ({ data }) => {
