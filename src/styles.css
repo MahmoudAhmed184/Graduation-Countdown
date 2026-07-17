@@ -153,9 +153,12 @@
 
   --shadow-ambient: var(--shadow-ambient);
 
+  --color-glass-line: var(--glass-line);
+
   --animate-shimmer: shimmer 2.4s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
   --animate-pulse-glow: pulse-glow 3.2s ease-in-out infinite;
+  --animate-marquee: marquee 45s linear infinite;
 }
 
 /* ---------- signature utilities ---------- */
@@ -233,6 +236,12 @@
   }
   50% {
     transform: translateY(-12px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
 

@@ -4,11 +4,15 @@ import { ChevronDown } from 'lucide-react'
 
 import { RevealMessage } from '#/components/celebration/RevealMessage.tsx'
 import { Countdown } from '#/components/countdown/Countdown.tsx'
+import { JourneySection } from '#/components/landing/JourneySection.tsx'
+import { MarqueeBand } from '#/components/landing/MarqueeBand.tsx'
+import { TracksSection } from '#/components/landing/TracksSection.tsx'
 import { SplitHeadline } from '#/components/shared/SplitHeadline.tsx'
 import { HeroCanvas } from '#/components/three/HeroCanvas.tsx'
 import { HeroPoster } from '#/components/three/HeroPoster.tsx'
 import { useCelebration } from '#/lib/celebration/useCelebration.ts'
 import { getCountdownTarget } from '#/lib/countdown/get-target.ts'
+import { getLandingStats } from '#/server/public.ts'
 
 export const Route = createFileRoute('/')({
   validateSearch: (search: Record<string, unknown>): { target?: string; celebrate?: boolean } => ({
@@ -17,12 +21,14 @@ export const Route = createFileRoute('/')({
       search.celebrate === true ||
       search.celebrate === 1 ||
       search.celebrate === 'true' ||
-      search.celebrate === '1',
+      search.celebrate === '1'
+        ? true
+        : undefined,
   }),
   loaderDeps: ({ search }) => ({ target: search.target }),
   loader: async ({ deps }) => {
-    const data = await getCountdownTarget()
-    return { ...data, override: import.meta.env.DEV ? deps.target : undefined }
+    const [data, stats] = await Promise.all([getCountdownTarget(), getLandingStats()])
+    return { ...data, stats, override: import.meta.env.DEV ? deps.target : undefined }
   },
   component: LandingPage,
 })
@@ -43,7 +49,8 @@ const ceremonyDateFormat = new Intl.DateTimeFormat('en', {
 })
 
 function LandingPage() {
-  const { targetIso, serverNow, intakeName, welcomeMessage, override } = Route.useLoaderData()
+  const { targetIso, serverNow, intakeName, welcomeMessage, override, stats } =
+    Route.useLoaderData()
   const { celebrate: celebrateParam } = Route.useSearch()
   const targetMs = useMemo(
     () => parseTargetOverride(override, serverNow) ?? Date.parse(targetIso),
@@ -60,9 +67,10 @@ function LandingPage() {
   }, [celebrateParam, celebrate])
 
   return (
-    <section className="relative flex min-h-screen flex-col overflow-hidden">
-      <HeroPoster />
-      <HeroCanvas />
+    <>
+      <section className="relative flex min-h-screen flex-col overflow-hidden">
+        <HeroPoster />
+        <HeroCanvas />
 
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-8 px-6 pt-36 pb-16 text-center">
         <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-ink-muted">
@@ -115,9 +123,14 @@ function LandingPage() {
         )}
       </div>
 
-      <div className="flex justify-center pb-8">
-        <ChevronDown className="size-6 animate-bounce text-ink-muted" aria-hidden />
-      </div>
-    </section>
+        <div className="flex justify-center pb-8">
+          <ChevronDown className="size-6 animate-bounce text-ink-muted" aria-hidden />
+        </div>
+      </section>
+
+      <JourneySection />
+      <TracksSection trackCounts={stats.trackCounts} />
+      <MarqueeBand marquee={stats.marquee} />
+    </>
   )
 }
