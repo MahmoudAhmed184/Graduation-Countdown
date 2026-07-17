@@ -11,7 +11,7 @@ const directoryInput = z.object({
 })
 
 export const getGraduatesDirectory = createServerFn()
-  .inputValidator(directoryInput)
+  .validator(directoryInput)
   .handler(async ({ data }) => {
     const rows = await db
       .select({
@@ -38,7 +38,7 @@ export const getGraduatesDirectory = createServerFn()
   })
 
 export const getGraduateBySlug = createServerFn()
-  .inputValidator(z.object({ slug: z.string().min(1).max(120) }))
+  .validator(z.object({ slug: z.string().min(1).max(120) }))
   .handler(async ({ data }) => {
     const graduate = await db.query.user.findFirst({
       where: and(eq(user.slug, data.slug), eq(user.role, 'student'), eq(user.isActive, true)),
@@ -70,7 +70,7 @@ export const getGraduateBySlug = createServerFn()
   })
 
 export const getMemories = createServerFn()
-  .inputValidator(z.object({ limit: z.number().int().min(1).max(100).default(60) }))
+  .validator(z.object({ limit: z.number().int().min(1).max(100).default(60) }))
   .handler(async ({ data }) => {
     return db.query.memories.findMany({
       orderBy: [desc(memories.createdAt)],

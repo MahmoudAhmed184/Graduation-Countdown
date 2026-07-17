@@ -12,6 +12,7 @@ import { motion } from 'motion/react'
 
 import { SiteFooter } from '#/components/layout/SiteFooter.tsx'
 import { SiteHeader } from '#/components/layout/SiteHeader.tsx'
+import { Toaster } from '#/components/ui/sonner.tsx'
 import { getSessionFn } from '#/lib/auth/session.ts'
 import { ThemeProvider } from '#/lib/theme/ThemeProvider.tsx'
 import { getThemeCookie } from '#/lib/theme/theme-cookie.ts'
@@ -113,6 +114,7 @@ function RootLayout() {
         <Outlet />
       </motion.main>
       <SiteFooter />
+      <Toaster position="bottom-center" />
     </ThemeProvider>
   )
 }
