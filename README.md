@@ -33,7 +33,9 @@ and Vercel Blob are only wired in at deploy time.
 | Command | What it does |
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm preview` | dev server · production build · preview |
-| `pnpm db:push` / `db:seed` / `db:studio` | apply schema · seed demo data · browse DB |
+| `pnpm db:push` / `db:seed` / `db:studio` | apply schema (local) · seed demo data · browse DB |
+| `pnpm db:generate` / `db:migrate` | generate a SQL migration · apply committed migrations (prod) |
+| `pnpm bootstrap:admin` | create/promote the first admin against `DATABASE_URL` (Turso-safe) |
 | `pnpm test` | run vitest |
 
 ## Dev conveniences
@@ -46,14 +48,22 @@ and Vercel Blob are only wired in at deploy time.
 
 ## Status
 
-The public cinematic experience is complete: dual-theme design system, SSR
-cookie theming, server-synced countdown with rolodex digit flips, lazy 3D hero
-(floating caps, embers, performance tiers), the zero-hour celebration sequence
-(shatter → cap toss → fireworks → reveal), landing scroll story, graduates
-directory, graduation cards with OG meta, memory gallery, and sound design
-(synthesized placeholder audio in `public/audio` — swap for real CC0 assets).
+All phases are complete:
 
-Next phases per the spec: magic-link auth (Better Auth), student/instructor/admin
-dashboards, Satori OG image generation, and Vercel/Turso/Resend production wiring.
+- **Public cinematic experience** — dual-theme design system, SSR cookie theming,
+  server-synced countdown with rolodex digit flips, lazy 3D hero (floating caps,
+  embers, performance tiers), the zero-hour celebration sequence (shatter → cap
+  toss → fireworks → reveal), landing scroll story, graduates directory, memory
+  gallery, and sound design (synthesized placeholder audio in `public/audio` —
+  swap for real CC0 assets).
+- **Auth & dashboards** — magic-link sign-in (Better Auth), student / instructor /
+  admin dashboards, CSV roster import, badges, feedback, wall of love.
+- **Share cards** — Satori-rendered 1200×630 OG images per graduate.
+- **Production wiring** — Resend email driver, Vercel Blob storage driver,
+  committed Turso migrations, admin bootstrap script, and a Vercel build path.
+
+Production setup is a documented runbook: [`docs/deployment.md`](docs/deployment.md)
+(Turso · Resend · Vercel Blob · Vercel). Local development stays zero-cloud — see
+[Getting started](#getting-started) above.
 
 > A student-driven celebration project — not an official ITI product.

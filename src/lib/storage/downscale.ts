@@ -1,8 +1,13 @@
 /**
  * Client-side image downscale. Draws the picked image onto a canvas capped at
- * `maxEdge` px on its longest side and re-encodes to WebP, keeping upload
+ * `maxEdge` px on its longest side and re-encodes to JPEG, keeping upload
  * payloads comfortably under the 4MB server limit. Falls back to the original
  * file if anything goes wrong (the server still validates size/MIME).
+ *
+ * JPEG (not WebP): browsers encode canvas WebP as the extended VP8X container,
+ * whose dimensions satori (the OG-card renderer) can't measure — a WebP avatar
+ * makes the personalized card throw and fall back to the generic one. JPEG is
+ * universally measurable by satori and plenty small for photographic uploads.
  */
 export async function downscaleImage(
   file: File,
@@ -27,12 +32,12 @@ export async function downscaleImage(
     bitmap.close?.()
 
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/webp', quality),
+      canvas.toBlob(resolve, 'image/jpeg', quality),
     )
     if (!blob) return file
 
     const base = file.name.replace(/\.[^.]+$/, '') || 'image'
-    return new File([blob], `${base}.webp`, { type: 'image/webp' })
+    return new File([blob], `${base}.jpg`, { type: 'image/jpeg' })
   } catch {
     return file
   }

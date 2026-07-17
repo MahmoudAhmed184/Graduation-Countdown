@@ -1,4 +1,9 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { defineConfig } from 'vite'
+import type { Plugin } from 'vite'
 import { devtools } from '@tanstack/devtools-vite'
 
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -6,6 +11,43 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
+
+// ---------------------------------------------------------------------------
+// OG satori fonts. render-card.server.ts reads its .woff files via
+// `new URL('./fonts/<file>', import.meta.url)`. Vite/nitro do NOT emit those
+// referenced assets on their own for the SSR build, so post-bundle the chunk
+// moves to `_ssr/` and `./fonts/` is missing at runtime (satori would throw —
+// and it wouldn't be traced into the Vercel function either). This plugin emits
+// each vendored .woff alongside the built render-card chunk (→ `_ssr/fonts/`),
+// so the exact path the code reads exists in every preset's server output.
+// ---------------------------------------------------------------------------
+const OG_FONTS_DIR = fileURLToPath(new URL('./src/lib/og/fonts', import.meta.url))
+
+function ogSatoriFonts(): Plugin {
+  return {
+    name: 'og-satori-fonts',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      // Match the render-card chunk in every server build pass. Its module id is
+      // the source `…/og/render-card.server.ts` in the intermediate SSR build and
+      // the intermediate chunk path `…/render-card.server-*.js` in nitro's final
+      // pass — both contain `render-card.server`, while client chunks never do.
+      const chunk = Object.values(bundle).find(
+        (c) => c.type === 'chunk' && c.moduleIds?.some((m) => m.includes('render-card.server')),
+      )
+      if (!chunk || chunk.type !== 'chunk') return
+      const destDir = path.posix.join(path.posix.dirname(chunk.fileName), 'fonts')
+      for (const file of readdirSync(OG_FONTS_DIR)) {
+        if (!file.endsWith('.woff')) continue
+        this.emitFile({
+          type: 'asset',
+          fileName: path.posix.join(destDir, file),
+          source: readFileSync(path.join(OG_FONTS_DIR, file)),
+        })
+      }
+    },
+  }
+}
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
@@ -30,6 +72,7 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart(),
     viteReact(),
+    ogSatoriFonts(),
   ],
 })
 

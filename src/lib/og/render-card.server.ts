@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { join, normalize } from 'node:path'
-import { createRequire } from 'node:module'
 
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
@@ -42,10 +41,24 @@ const TRACK_META: Record<TrackKey, { label: string; color: string }> = {
 }
 
 // ---------------------------------------------------------------------------
-// Fonts — loaded once, lazily, from the @fontsource static (.woff) packages in
-// node_modules. Resolved via createRequire so the path survives bundling.
+// Fonts — loaded once, lazily, from .woff files vendored into ./fonts (copies
+// of the @fontsource latin subsets; satori accepts woff but not woff2).
+//
+// They are read via `new URL('./fonts/…', import.meta.url)`, the one pattern the
+// build reliably handles end-to-end: Vite/Rollup emits each referenced .woff as
+// an asset next to the built server chunk AND nitro's tracer (@vercel/nft)
+// follows the same reference into the serverless-function bundle. Reading them
+// out of node_modules (require.resolve / a computed path) is NOT trace-safe —
+// nft can't see through it, so the fonts go missing at runtime on Vercel and
+// satori throws. Keep these as literal, module-relative URLs.
 // ---------------------------------------------------------------------------
-const require = createRequire(import.meta.url)
+const FONT_URLS = {
+  fraunces600: new URL('./fonts/fraunces-latin-600-normal.woff', import.meta.url),
+  fraunces900: new URL('./fonts/fraunces-latin-900-normal.woff', import.meta.url),
+  outfit400: new URL('./fonts/outfit-latin-400-normal.woff', import.meta.url),
+  outfit600: new URL('./fonts/outfit-latin-600-normal.woff', import.meta.url),
+  outfit700: new URL('./fonts/outfit-latin-700-normal.woff', import.meta.url),
+} as const
 
 interface FontSpec {
   name: string
@@ -56,21 +69,14 @@ interface FontSpec {
 
 let fontCache: FontSpec[] | null = null
 
-function fontFile(pkg: string, file: string): Buffer {
-  // e.g. @fontsource/fraunces/files/fraunces-latin-900-normal.woff
-  const entry = require.resolve(`${pkg}/package.json`)
-  const dir = entry.slice(0, entry.lastIndexOf('/'))
-  return readFileSync(join(dir, 'files', file))
-}
-
 function loadFonts(): FontSpec[] {
   if (fontCache) return fontCache
   fontCache = [
-    { name: 'Fraunces', weight: 600, style: 'normal', data: fontFile('@fontsource/fraunces', 'fraunces-latin-600-normal.woff') },
-    { name: 'Fraunces', weight: 900, style: 'normal', data: fontFile('@fontsource/fraunces', 'fraunces-latin-900-normal.woff') },
-    { name: 'Outfit', weight: 400, style: 'normal', data: fontFile('@fontsource/outfit', 'outfit-latin-400-normal.woff') },
-    { name: 'Outfit', weight: 600, style: 'normal', data: fontFile('@fontsource/outfit', 'outfit-latin-600-normal.woff') },
-    { name: 'Outfit', weight: 700, style: 'normal', data: fontFile('@fontsource/outfit', 'outfit-latin-700-normal.woff') },
+    { name: 'Fraunces', weight: 600, style: 'normal', data: readFileSync(FONT_URLS.fraunces600) },
+    { name: 'Fraunces', weight: 900, style: 'normal', data: readFileSync(FONT_URLS.fraunces900) },
+    { name: 'Outfit', weight: 400, style: 'normal', data: readFileSync(FONT_URLS.outfit400) },
+    { name: 'Outfit', weight: 600, style: 'normal', data: readFileSync(FONT_URLS.outfit600) },
+    { name: 'Outfit', weight: 700, style: 'normal', data: readFileSync(FONT_URLS.outfit700) },
   ]
   return fontCache
 }
@@ -480,12 +486,18 @@ function buildTree(input: GraduateCardInput, photoDataUri: string | null): Node 
  */
 export async function renderGraduateCardSvg(input: GraduateCardInput): Promise<string> {
   const photoDataUri = input.generic ? null : await loadPhotoDataUri(input.photoUrl)
-  const tree = buildTree(input, photoDataUri)
-  return satori(tree as never, {
-    width: 1200,
-    height: 630,
-    fonts: loadFonts(),
-  })
+  const render = (dataUri: string | null): Promise<string> =>
+    satori(buildTree(input, dataUri) as never, { width: 1200, height: 630, fonts: loadFonts() })
+
+  try {
+    return await render(photoDataUri)
+  } catch (err) {
+    // Some encodings (e.g. certain browser-produced WebP) can't be measured by
+    // satori and throw. Rather than collapse to the brand-generic card, degrade
+    // to the still-personalized initials avatar by dropping the photo.
+    if (photoDataUri) return await render(null)
+    throw err
+  }
 }
 
 /**

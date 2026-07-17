@@ -15,7 +15,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "bootstrap:admin": "tsx scripts/bootstrap-admin.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.2.0",
@@ -38,6 +39,7 @@
     "@tanstack/router-plugin": "^1.132.0",
     "@tsparticles/confetti": "^3.0.0",
     "@tsparticles/fireworks": "^3.0.0",
+    "@vercel/blob": "^2.6.1",
     "better-auth": "^1.6.23",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
