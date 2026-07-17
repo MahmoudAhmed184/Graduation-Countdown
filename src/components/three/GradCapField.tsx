@@ -1,6 +1,9 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Float } from '@react-three/drei'
+import type { Group } from 'three'
 
+import { useCelebrationStore } from '#/lib/celebration/celebration-store.ts'
+import { gsap } from '#/lib/gsap.ts'
 import type { ScenePalette } from '#/lib/theme/scene-palettes.ts'
 
 import { GradCap } from './GradCap.tsx'
@@ -38,7 +41,7 @@ export function GradCapField({ palette, count }: { palette: ScenePalette; count:
       let z = -2 - rand() * 4.5
       // keep the center corridor clear so headline and countdown stay readable
       if (Math.abs(x) < 3.6) {
-        y = y < 0.5 ? -4.4 - rand() * 1.3 : 4.6 + rand() * 1.6
+        y = y < 0.5 ? -5.4 - rand() * 1.3 : 4.6 + rand() * 1.6
         z -= 2.5
       }
       return {
@@ -54,8 +57,54 @@ export function GradCapField({ palette, count }: { palette: ScenePalette; count:
     })
   }, [])
 
+  const groupRefs = useRef<Array<Group | null>>([])
+  const registerCaps = useCelebrationStore((s) => s.registerCaps)
+
+  // GSAP tosses the outer seed groups; drei's Float keeps animating its own
+  // inner wrapper, so the wobble rides along with the ballistic arc.
+  useEffect(() => {
+    registerCaps({
+      toss: () => {
+        groupRefs.current.forEach((group, i) => {
+          if (!group) return
+          const delay = i * 0.07
+          const up = 5 + Math.random() * 3.5
+          const rise = 1.1 + Math.random() * 0.4
+          const towardCamera = i % 6 === 0
+          gsap.to(group.position, {
+            y: group.position.y + up,
+            duration: rise,
+            ease: 'power2.out',
+            delay,
+          })
+          gsap.to(group.position, {
+            y: -11,
+            duration: 1.9,
+            ease: 'power1.in',
+            delay: delay + rise,
+          })
+          gsap.to(group.position, {
+            x: group.position.x * (1.15 + Math.random() * 0.4),
+            z: towardCamera ? group.position.z + 17 : group.position.z - 2,
+            duration: towardCamera ? 1.6 : 3,
+            ease: towardCamera ? 'power1.in' : 'none',
+            delay,
+          })
+          gsap.to(group.rotation, {
+            x: `+=${(1.5 + Math.random() * 2) * Math.PI}`,
+            z: `+=${(Math.random() - 0.5) * 2.5 * Math.PI}`,
+            duration: 3,
+            ease: 'none',
+            delay,
+          })
+        })
+      },
+    })
+    return () => registerCaps(null)
+  }, [registerCaps])
+
   return (
-    <group data-caps>
+    <group>
       {seeds.slice(0, count).map((seed, i) => (
         <Float
           key={i}
@@ -64,7 +113,13 @@ export function GradCapField({ palette, count }: { palette: ScenePalette; count:
           floatIntensity={1.5}
           floatingRange={[-0.4, 0.4]}
         >
-          <group position={seed.position} rotation={seed.rotation}>
+          <group
+            ref={(node) => {
+              groupRefs.current[i] = node
+            }}
+            position={seed.position}
+            rotation={seed.rotation}
+          >
             <GradCap palette={palette} scale={seed.scale} />
           </group>
         </Float>

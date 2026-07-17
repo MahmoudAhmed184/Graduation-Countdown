@@ -1,16 +1,23 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 
+import { RevealMessage } from '#/components/celebration/RevealMessage.tsx'
 import { Countdown } from '#/components/countdown/Countdown.tsx'
 import { SplitHeadline } from '#/components/shared/SplitHeadline.tsx'
 import { HeroCanvas } from '#/components/three/HeroCanvas.tsx'
 import { HeroPoster } from '#/components/three/HeroPoster.tsx'
+import { useCelebration } from '#/lib/celebration/useCelebration.ts'
 import { getCountdownTarget } from '#/lib/countdown/get-target.ts'
 
 export const Route = createFileRoute('/')({
-  validateSearch: (search: Record<string, unknown>): { target?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { target?: string; celebrate?: boolean } => ({
     target: typeof search.target === 'string' ? search.target : undefined,
+    celebrate:
+      search.celebrate === true ||
+      search.celebrate === 1 ||
+      search.celebrate === 'true' ||
+      search.celebrate === '1',
   }),
   loaderDeps: ({ search }) => ({ target: search.target }),
   loader: async ({ deps }) => {
@@ -37,11 +44,20 @@ const ceremonyDateFormat = new Intl.DateTimeFormat('en', {
 
 function LandingPage() {
   const { targetIso, serverNow, intakeName, welcomeMessage, override } = Route.useLoaderData()
+  const { celebrate: celebrateParam } = Route.useSearch()
   const targetMs = useMemo(
     () => parseTargetOverride(override, serverNow) ?? Date.parse(targetIso),
     [override, serverNow, targetIso],
   )
-  const [celebrated, setCelebrated] = useState(false)
+  const { status, revealed, celebrate } = useCelebration()
+
+  // dev shortcut: /?celebrate=1 arms the full sequence right after hydration
+  useEffect(() => {
+    if (import.meta.env.DEV && celebrateParam) {
+      const timer = setTimeout(celebrate, 1200)
+      return () => clearTimeout(timer)
+    }
+  }, [celebrateParam, celebrate])
 
   return (
     <section className="relative flex min-h-screen flex-col overflow-hidden">
@@ -54,48 +70,49 @@ function LandingPage() {
           {intakeName}
         </span>
 
-        <SplitHeadline className="font-display text-5xl leading-[1.05] font-semibold text-balance sm:text-6xl md:text-7xl">
-          One last countdown before <span className="text-foil">the cap toss</span>.
-        </SplitHeadline>
-
-        <p className="max-w-2xl text-lg text-pretty text-ink-muted">{welcomeMessage}</p>
-
-        {celebrated ? (
-          <div className="glass rounded-3xl px-10 py-8">
-            <p className="font-display text-foil text-4xl font-semibold sm:text-5xl">
-              We made it. 🎓
-            </p>
-            <p className="mt-3 text-ink-muted">
-              The Class of 2026 is officially graduated — the full celebration lands with the next
-              phase.
-            </p>
-          </div>
+        {status === 'done' ? (
+          <RevealMessage intakeName={intakeName} />
         ) : (
-          <Countdown
-            targetMs={targetMs}
-            serverNow={serverNow}
-            onComplete={() => setCelebrated(true)}
-          />
+          <>
+            <div data-hero-chrome>
+              <SplitHeadline className="font-display text-5xl leading-[1.05] font-semibold text-balance sm:text-6xl md:text-7xl">
+                One last countdown before <span className="text-foil">the cap toss</span>.
+              </SplitHeadline>
+              <p className="mx-auto mt-8 max-w-2xl text-lg text-pretty text-ink-muted">
+                {welcomeMessage}
+              </p>
+            </div>
+
+            <div className="relative flex w-full flex-col items-center gap-8">
+              <Countdown targetMs={targetMs} serverNow={serverNow} onComplete={celebrate} />
+
+              <p data-hero-chrome className="text-sm text-ink-muted">
+                {ceremonyDateFormat.format(targetMs)} · Cairo
+              </p>
+
+              <div data-hero-chrome className="flex flex-wrap items-center justify-center gap-4">
+                <Link
+                  to="/graduates"
+                  className="facet-gold rounded-xl px-7 py-3 font-semibold shadow-lg transition-transform hover:scale-[1.03] active:scale-95"
+                >
+                  Meet the Graduates
+                </Link>
+                <Link
+                  to="/memories"
+                  className="glass rounded-xl px-7 py-3 font-semibold text-ink transition-transform hover:scale-[1.03] active:scale-95"
+                >
+                  Relive the Memories
+                </Link>
+              </div>
+
+              {revealed ? (
+                <div className="absolute inset-x-0 top-0 flex justify-center">
+                  <RevealMessage intakeName={intakeName} />
+                </div>
+              ) : null}
+            </div>
+          </>
         )}
-
-        <p className="text-sm text-ink-muted">
-          {ceremonyDateFormat.format(targetMs)} · Cairo
-        </p>
-
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <Link
-            to="/graduates"
-            className="facet-gold rounded-xl px-7 py-3 font-semibold shadow-lg transition-transform hover:scale-[1.03] active:scale-95"
-          >
-            Meet the Graduates
-          </Link>
-          <Link
-            to="/memories"
-            className="glass rounded-xl px-7 py-3 font-semibold text-ink transition-transform hover:scale-[1.03] active:scale-95"
-          >
-            Relive the Memories
-          </Link>
-        </div>
       </div>
 
       <div className="flex justify-center pb-8">

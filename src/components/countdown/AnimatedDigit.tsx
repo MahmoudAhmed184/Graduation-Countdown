@@ -5,6 +5,7 @@ export function AnimatedDigit({ digit }: { digit: string }) {
 
   return (
     <span
+      data-digit
       className="relative inline-block h-[1.15em] w-[0.64em] overflow-hidden"
       style={{ perspective: 400 }}
       aria-hidden

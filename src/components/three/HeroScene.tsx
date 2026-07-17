@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { PerformanceMonitor } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
+import type { PerspectiveCamera } from 'three'
 
+import { useCelebrationStore } from '#/lib/celebration/celebration-store.ts'
 import { scenePalettes } from '#/lib/theme/scene-palettes.ts'
 import { useTheme } from '#/lib/theme/ThemeProvider.tsx'
 
@@ -9,6 +11,17 @@ import { DustParticles } from './DustParticles.tsx'
 import { GradCapField } from './GradCapField.tsx'
 import { SceneEffects } from './SceneEffects.tsx'
 import { usePerformanceTier } from './usePerformanceTier.ts'
+
+/** hands the default camera to the celebration timeline */
+function CameraRig() {
+  const camera = useThree((state) => state.camera)
+  const registerCamera = useCelebrationStore((s) => s.registerCamera)
+  useEffect(() => {
+    registerCamera(camera as PerspectiveCamera)
+    return () => registerCamera(null)
+  }, [camera, registerCamera])
+  return null
+}
 
 export default function HeroScene() {
   const { resolved } = useTheme()
@@ -45,6 +58,7 @@ export default function HeroScene() {
         frameloop={inView && pageVisible ? 'always' : 'never'}
       >
         <PerformanceMonitor onDecline={demote}>
+          <CameraRig />
           <ambientLight color={palette.ambient.color} intensity={palette.ambient.intensity} />
           <directionalLight
             color={palette.key.color}
