@@ -57,7 +57,7 @@ export const getGraduateBySlug = createServerFn()
           orderBy: (badges, { desc: d }) => [d(badges.awardedAt)],
         },
         feedbackReceived: {
-          with: { instructor: { columns: { name: true, photoUrl: true } } },
+          with: { instructor: { columns: { name: true, photoUrl: true, track: true } } },
         },
         messagesReceived: {
           where: (messages, { eq: e }) => e(messages.isPublic, true),
@@ -66,6 +66,18 @@ export const getGraduateBySlug = createServerFn()
         },
       },
     })
+
+    // Surface the student's own track-instructor testimonial first; otherwise
+    // newest wins. (Multiple instructors may have written feedback.)
+    if (graduate?.feedbackReceived.length) {
+      graduate.feedbackReceived.sort((a, b) => {
+        const aOwn = a.instructor.track === graduate.track ? 0 : 1
+        const bOwn = b.instructor.track === graduate.track ? 0 : 1
+        if (aOwn !== bOwn) return aOwn - bOwn
+        return b.createdAt.getTime() - a.createdAt.getTime()
+      })
+    }
+
     return graduate ?? null
   })
 
