@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { gsap } from '#/lib/gsap.ts'
+import { duckAmbient, playSfx, restoreAmbient } from '#/lib/sound/sound.ts'
 import { useTheme } from '#/lib/theme/ThemeProvider.tsx'
 
 import { useCelebrationStore } from './celebration-store.ts'
@@ -50,6 +51,7 @@ export function useCelebration() {
 
     // freeze — a held gold breath
     tl.addLabel('freeze', 0)
+      .call(() => duckAmbient(), [], 'freeze')
       .to(
         countdown.querySelectorAll('.font-numeric'),
         { color: 'var(--gold)', textShadow: '0 0 28px var(--glow)', duration: 0.3 },
@@ -59,6 +61,7 @@ export function useCelebration() {
 
     // shatter — the countdown explodes upward
     tl.addLabel('shatter', 0.6)
+      .call(() => playSfx('whoosh-deep'), [], 'shatter')
       .to(
         digits,
         {
@@ -119,13 +122,29 @@ export function useCelebration() {
         [],
         'pyro+=0.4',
       )
+      .call(
+        () => {
+          // randomized firework pops riding the show
+          const pops = ['pop-1', 'pop-2', 'pop-3'] as const
+          for (let i = 0; i < 8; i++) {
+            setTimeout(() => playSfx(pops[i % 3]), 300 + Math.random() * 5200)
+          }
+        },
+        [],
+        'pyro',
+      )
 
     // reveal — the message lands
-    tl.addLabel('reveal', 4.5).call(
-      () => useCelebrationStore.getState().setRevealed(true),
-      [],
-      'reveal',
-    )
+    tl.addLabel('reveal', 4.5)
+      .call(
+        () => {
+          playSfx('horn')
+          setTimeout(() => playSfx('cheer'), 350)
+          useCelebrationStore.getState().setRevealed(true)
+        },
+        [],
+        'reveal',
+      )
 
     // settle — pyro drains, chrome returns, site rests in celebrated state
     tl.addLabel('settle', 9.5)
@@ -148,6 +167,7 @@ export function useCelebration() {
         'settle',
       )
       .to(header, { opacity: 1, duration: 0.9 }, 'settle')
+      .call(() => restoreAmbient(), [], 'settle')
       .call(() => useCelebrationStore.getState().setStatus('done'), [], 'settle+=1')
   }, [resolved])
 

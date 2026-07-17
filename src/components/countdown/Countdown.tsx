@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { useCountdown } from '#/lib/countdown/useCountdown.ts'
+import { playSfx } from '#/lib/sound/sound.ts'
 
 import { CountdownUnit } from './CountdownUnit.tsx'
 
@@ -14,6 +15,11 @@ export function Countdown({
   onComplete?: () => void
 }) {
   const parts = useCountdown(targetMs, serverNow, onComplete)
+
+  // heartbeat ticks through the final ten seconds
+  useEffect(() => {
+    if (parts.totalMs > 0 && parts.totalMs <= 10500) playSfx('tick')
+  }, [parts.seconds, parts.totalMs])
 
   // screen-reader summary, updated once a minute instead of every second
   const [announcement, setAnnouncement] = useState('')

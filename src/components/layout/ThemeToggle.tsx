@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
+import { playSfx } from '#/lib/sound/sound.ts'
 import { useTheme } from '#/lib/theme/ThemeProvider.tsx'
 
 export function ThemeToggle() {
@@ -8,6 +9,7 @@ export function ThemeToggle() {
   const reducedMotion = useReducedMotion()
 
   const onClick = (event: React.MouseEvent) => {
+    playSfx('click')
     const next = resolved === 'dark' ? 'light' : 'dark'
     const apply = () => setTheme(next)
 

@@ -3,6 +3,7 @@ import { PartyPopper } from 'lucide-react'
 import { motion } from 'motion/react'
 
 import { burstConfetti } from '#/lib/celebration/particles.ts'
+import { playSfx } from '#/lib/sound/sound.ts'
 import { useTheme } from '#/lib/theme/ThemeProvider.tsx'
 import { cn } from '#/lib/utils.ts'
 
@@ -18,6 +19,7 @@ export function CelebrateButton({ className }: { className?: string }) {
     const now = Date.now()
     if (now - lastFired.current < 1000) return
     lastFired.current = now
+    playSfx('horn')
     void burstConfetti(resolved)
   }
 

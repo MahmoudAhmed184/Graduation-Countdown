@@ -12,6 +12,7 @@ import { HeroCanvas } from '#/components/three/HeroCanvas.tsx'
 import { HeroPoster } from '#/components/three/HeroPoster.tsx'
 import { useCelebration } from '#/lib/celebration/useCelebration.ts'
 import { getCountdownTarget } from '#/lib/countdown/get-target.ts'
+import { startAmbient, stopAmbient, useSoundStore } from '#/lib/sound/sound.ts'
 import { getLandingStats } from '#/server/public.ts'
 
 export const Route = createFileRoute('/')({
@@ -57,6 +58,13 @@ function LandingPage() {
     [override, serverNow, targetIso],
   )
   const { status, revealed, celebrate } = useCelebration()
+
+  // ambient bed plays on the landing page only, and only while unmuted
+  const soundEnabled = useSoundStore((s) => s.enabled)
+  useEffect(() => {
+    if (soundEnabled) startAmbient()
+    return () => stopAmbient()
+  }, [soundEnabled])
 
   // dev shortcut: /?celebrate=1 arms the full sequence right after hydration
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
+import { SoundToggle } from './SoundToggle.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
 
 const navLinks = [
@@ -32,6 +33,7 @@ export function SiteHeader() {
             </Link>
           ))}
           <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden />
+          <SoundToggle />
           <ThemeToggle />
           <Link
             to="/login"
