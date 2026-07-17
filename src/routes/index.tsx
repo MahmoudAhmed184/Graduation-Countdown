@@ -6,7 +6,7 @@ import { Countdown } from '#/components/countdown/Countdown.tsx'
 import { SplitHeadline } from '#/components/shared/SplitHeadline.tsx'
 import { HeroCanvas } from '#/components/three/HeroCanvas.tsx'
 import { HeroPoster } from '#/components/three/HeroPoster.tsx'
-import { getCountdownTarget } from '#/lib/countdown/get-target.server.ts'
+import { getCountdownTarget } from '#/lib/countdown/get-target.ts'
 
 export const Route = createFileRoute('/')({
   validateSearch: (search: Record<string, unknown>): { target?: string } => ({

@@ -13,7 +13,7 @@ import { motion } from 'motion/react'
 import { SiteFooter } from '#/components/layout/SiteFooter.tsx'
 import { SiteHeader } from '#/components/layout/SiteHeader.tsx'
 import { ThemeProvider } from '#/lib/theme/ThemeProvider.tsx'
-import { getThemeCookie } from '#/lib/theme/theme.server.ts'
+import { getThemeCookie } from '#/lib/theme/theme-cookie.ts'
 
 import appCss from '../styles.css?url'
 
