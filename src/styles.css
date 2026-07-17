@@ -1,0 +1,305 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/space-grotesk';
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * ITI Graduation Celebration Platform — design tokens.
+ * Two first-class themes:
+ *   light — "the morning of the ceremony": warm ivory, deepened crimson, gold foil, long soft shadows
+ *   dark  — "the night before the ceremony": deep navy-charcoal, lifted crimson, luminous gold, ambient glow
+ */
+
+:root {
+  /* light theme */
+  --surface: oklch(0.972 0.012 85);
+  --surface-raised: oklch(0.99 0.006 90);
+  --surface-sunken: oklch(0.945 0.016 82);
+  --ink: oklch(0.24 0.03 270);
+  --ink-muted: oklch(0.47 0.025 270);
+  --crimson: oklch(0.47 0.185 24);
+  --crimson-soft: oklch(0.55 0.2 24);
+  --crimson-fg: oklch(0.985 0.005 90);
+  --gold: oklch(0.62 0.125 80);
+  --gold-soft: oklch(0.84 0.09 85);
+  --gold-strong: oklch(0.52 0.115 75);
+  --glow: oklch(0.66 0.125 80 / 0.25);
+  --line: oklch(0.885 0.015 85);
+  --focus-ring: oklch(0.55 0.2 24);
+  --glass: oklch(0.99 0.008 90 / 0.62);
+  --glass-line: oklch(0.47 0.185 24 / 0.1);
+  --shadow-ambient: 0 24px 60px -20px oklch(0.35 0.06 40 / 0.25);
+  --track-os: oklch(0.55 0.14 150);
+  --track-pdbi: oklch(0.5 0.15 260);
+  --track-uiux: oklch(0.55 0.17 320);
+
+  /* shadcn slots */
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --card: var(--surface-raised);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--crimson);
+  --primary-foreground: var(--crimson-fg);
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--ink-muted);
+  --accent: oklch(0.93 0.03 85);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--focus-ring);
+  --radius: 0.75rem;
+}
+
+.dark {
+  --surface: oklch(0.165 0.028 268);
+  --surface-raised: oklch(0.205 0.032 268);
+  --surface-sunken: oklch(0.13 0.025 268);
+  --ink: oklch(0.955 0.008 88);
+  --ink-muted: oklch(0.71 0.02 268);
+  --crimson: oklch(0.58 0.21 25);
+  --crimson-soft: oklch(0.66 0.19 25);
+  --crimson-fg: oklch(0.97 0.008 88);
+  --gold: oklch(0.82 0.15 85);
+  --gold-soft: oklch(0.88 0.1 88);
+  --gold-strong: oklch(0.74 0.16 80);
+  --glow: oklch(0.58 0.21 25 / 0.35);
+  --line: oklch(0.3 0.03 268);
+  --focus-ring: oklch(0.66 0.19 25);
+  --glass: oklch(0.205 0.032 268 / 0.55);
+  --glass-line: oklch(1 0 0 / 0.09);
+  --shadow-ambient: 0 0 80px -10px var(--glow);
+  --track-os: oklch(0.72 0.15 155);
+  --track-pdbi: oklch(0.68 0.14 255);
+  --track-uiux: oklch(0.72 0.16 320);
+
+  /* shadcn slots */
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --card: var(--surface-raised);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--crimson);
+  --primary-foreground: var(--crimson-fg);
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--ink-muted);
+  --accent: oklch(0.26 0.04 268);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.637 0.237 25.331);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--focus-ring);
+}
+
+@theme inline {
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: 'Space Grotesk Variable', 'Outfit Variable', ui-sans-serif, sans-serif;
+
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-crimson: var(--crimson);
+  --color-crimson-soft: var(--crimson-soft);
+  --color-crimson-fg: var(--crimson-fg);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-strong: var(--gold-strong);
+  --color-glow: var(--glow);
+  --color-track-os: var(--track-os);
+  --color-track-pdbi: var(--track-pdbi);
+  --color-track-uiux: var(--track-uiux);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+
+  --shadow-ambient: var(--shadow-ambient);
+
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pulse-glow: pulse-glow 3.2s ease-in-out infinite;
+}
+
+/* ---------- signature utilities ---------- */
+
+/* frosted glass card: smoky navy glass w/ glow bleed (dark), frosted white w/ long warm shadow (light) */
+@utility glass {
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid var(--glass-line);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.08),
+    var(--shadow-ambient);
+}
+
+/* gold-foil headline text */
+@utility text-foil {
+  background: linear-gradient(
+    115deg,
+    var(--gold-strong) 0%,
+    var(--gold) 30%,
+    var(--gold-soft) 50%,
+    var(--gold) 68%,
+    var(--gold-strong) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* faceted "cut gem" light-catch for gold CTAs / chips */
+@utility facet-gold {
+  background:
+    conic-gradient(from 210deg at 25% 20%, oklch(1 0 0 / 0.35), transparent 26%),
+    conic-gradient(from 30deg at 75% 80%, oklch(1 0 0 / 0.18), transparent 22%),
+    linear-gradient(135deg, var(--gold) 0%, var(--gold-strong) 55%, var(--gold) 100%);
+  color: oklch(0.2 0.04 75);
+}
+
+/* faceted crimson surface (mirrors the ITI logo's two-tone diamonds) */
+@utility facet-crimson {
+  background:
+    conic-gradient(from 210deg at 30% 25%, oklch(1 0 0 / 0.22), transparent 25%),
+    linear-gradient(135deg, var(--crimson-soft) 0%, var(--crimson) 60%);
+  color: var(--crimson-fg);
+}
+
+/* tiled diamond lattice band (ITI logo motif) */
+@utility diamond-band {
+  background-image: url('/textures/diamond-grid.svg');
+  background-size: 56px 56px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 24px -6px var(--glow);
+  }
+  50% {
+    box-shadow: 0 0 48px -4px var(--glow);
+  }
+}
+
+/* ---------- base ---------- */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #app {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* paper grain, light theme only */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .dark body::before {
+    opacity: 0;
+  }
+
+  ::selection {
+    background: var(--crimson);
+    color: var(--crimson-fg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* view-transition theme swap: we drive the circular reveal ourselves */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

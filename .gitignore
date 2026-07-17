@@ -1,0 +1,30 @@
+# agents / tooling
+.codex/
+.agents/
+.claude/
+skills-lock.json
+.cursorrules
+
+# deps / build
+node_modules/
+dist/
+.nitro/
+.tanstack/
+.output/
+.vercel/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# local data
+data/
+public/uploads/
+
+# generated
+src/routeTree.gen.ts
+
+# misc
+*.log
+.DS_Store
