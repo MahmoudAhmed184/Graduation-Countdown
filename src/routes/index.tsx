@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react'
 
 import { Countdown } from '#/components/countdown/Countdown.tsx'
 import { SplitHeadline } from '#/components/shared/SplitHeadline.tsx'
+import { HeroCanvas } from '#/components/three/HeroCanvas.tsx'
 import { HeroPoster } from '#/components/three/HeroPoster.tsx'
 import { getCountdownTarget } from '#/lib/countdown/get-target.server.ts'
 
@@ -45,6 +46,7 @@ function LandingPage() {
   return (
     <section className="relative flex min-h-screen flex-col overflow-hidden">
       <HeroPoster />
+      <HeroCanvas />
 
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-8 px-6 pt-36 pb-16 text-center">
         <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-ink-muted">
