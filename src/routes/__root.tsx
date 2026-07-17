@@ -12,6 +12,7 @@ import { motion } from 'motion/react'
 
 import { SiteFooter } from '#/components/layout/SiteFooter.tsx'
 import { SiteHeader } from '#/components/layout/SiteHeader.tsx'
+import { getSessionFn } from '#/lib/auth/session.ts'
 import { ThemeProvider } from '#/lib/theme/ThemeProvider.tsx'
 import { getThemeCookie } from '#/lib/theme/theme-cookie.ts'
 
@@ -21,6 +22,12 @@ import appCss from '../styles.css?url'
 const systemThemeScript = `try{if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}`
 
 export const Route = createRootRoute({
+  // Resolve the session once at the top of the tree; children read it from
+  // context for guards, and the header reads it for the account menu.
+  beforeLoad: async () => {
+    const session = await getSessionFn()
+    return { session }
+  },
   loader: () => getThemeCookie(),
   head: () => ({
     meta: [
@@ -86,6 +93,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
 function RootLayout() {
   const theme = Route.useLoaderData()
+  const { session } = Route.useRouteContext()
   const pathname = useLocation({ select: (location) => location.pathname })
 
   // skip the enter animation on the very first paint so SSR content is never hidden
@@ -94,7 +102,7 @@ function RootLayout() {
 
   return (
     <ThemeProvider initial={theme}>
-      <SiteHeader />
+      <SiteHeader session={session} />
       <motion.main
         key={pathname}
         initial={mounted ? { opacity: 0, y: 12 } : false}
