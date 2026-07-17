@@ -171,7 +171,8 @@
     var(--shadow-ambient);
 }
 
-/* gold-foil headline text */
+/* gold-foil headline text; the descendant rule keeps the clip working after
+   SplitText wraps each character in its own element */
 @utility text-foil {
   background: linear-gradient(
     115deg,
@@ -184,6 +185,13 @@
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+
+  & :where(span, div) {
+    background: inherit;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
 }
 
 /* faceted "cut gem" light-catch for gold CTAs / chips */
