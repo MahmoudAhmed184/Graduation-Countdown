@@ -8,6 +8,20 @@ import * as schema from '#/db/schema.ts'
 import { sendEmail } from '#/lib/email/index.ts'
 
 const baseURL = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000'
+const trustedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:3001',
+  process.env.BETTER_AUTH_URL,
+  process.env.SITE_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+]
+  .filter((origin): origin is string => Boolean(origin))
+  .map((origin) => origin.replace(/\/+$/, ''))
 
 /**
  * Server-only Better Auth instance. MUST only be imported from server-only
@@ -18,12 +32,7 @@ const baseURL = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000'
 export const auth = betterAuth({
   baseURL,
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: [
-    'http://localhost:3000',
-    'http://localhost:3001',
-    'http://127.0.0.1:3000',
-    'http://127.0.0.1:3001',
-  ],
+  trustedOrigins: [...new Set(trustedOrigins)],
   database: drizzleAdapter(db, { provider: 'sqlite', schema }),
   // Passwords are never used — magic link only. No email/password provider.
   user: {

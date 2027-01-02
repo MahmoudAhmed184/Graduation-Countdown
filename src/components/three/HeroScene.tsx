@@ -32,6 +32,7 @@ export default function HeroScene() {
   const containerRef = useRef<HTMLDivElement>(null)
   const [inView, setInView] = useState(true)
   const [pageVisible, setPageVisible] = useState(true)
+  const [contextLost, setContextLost] = useState(false)
 
   useEffect(() => {
     const element = containerRef.current
@@ -49,6 +50,8 @@ export default function HeroScene() {
     }
   }, [])
 
+  if (contextLost) return null
+
   return (
     <div ref={containerRef} className="pointer-events-none absolute inset-0 -z-[5]">
       <Canvas
@@ -56,6 +59,13 @@ export default function HeroScene() {
         camera={{ fov: 45, position: [0, 0.6, 11] }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         frameloop={inView && pageVisible ? 'always' : 'never'}
+        onCreated={({ gl }) => {
+          const onLost = (e: Event) => {
+            e.preventDefault()
+            setContextLost(true)
+          }
+          gl.domElement.addEventListener('webglcontextlost', onLost, { once: true })
+        }}
       >
         <PerformanceMonitor onDecline={demote}>
           <CameraRig />

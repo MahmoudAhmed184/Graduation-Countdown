@@ -2,5 +2,3 @@ allowBuilds:
   '@tsparticles/engine': true
   esbuild: true
   lightningcss: true
-minimumReleaseAgeExclude:
-  - nitro-nightly@3.0.1-20260717-080150-bfc2f5ef

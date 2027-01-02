@@ -21,8 +21,13 @@ interface Memory {
 function Lightbox({ memory, onClose }: { memory: Memory; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
   }, [onClose])
 
   return (
@@ -30,7 +35,8 @@ function Lightbox({ memory, onClose }: { memory: Memory; onClose: () => void }) 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-md"
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-6 backdrop-blur-md"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -39,27 +45,29 @@ function Lightbox({ memory, onClose }: { memory: Memory; onClose: () => void }) 
       <button
         type="button"
         aria-label="Close"
+        onClick={onClose}
         className="absolute top-6 right-6 grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
       >
         <X className="size-5" />
       </button>
-      <div className="max-w-3xl" onClick={(e) => e.stopPropagation()}>
-        <motion.img
-          layoutId={`memory-${memory.id}`}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 8 }}
+        transition={{ duration: 0.24, ease: 'easeOut' }}
+        className="max-w-3xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <img
           src={memory.imageUrl}
           alt={memory.caption}
           className="max-h-[72vh] w-full rounded-2xl object-contain shadow-2xl"
         />
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="mt-4 text-center text-white"
-        >
+        <div className="mt-4 text-center text-white">
           <p className="text-lg text-pretty">{memory.caption}</p>
           <p className="mt-1 text-sm text-white/60">shared by {memory.uploader.name}</p>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
     </motion.div>
   )
 }
@@ -82,33 +90,38 @@ function MemoriesPage() {
         lived them.
       </p>
 
-      <div className="mt-12 columns-1 gap-5 sm:columns-2 lg:columns-3">
-        {memories.map((memory, i) => (
-          <motion.figure
-            key={memory.id}
-            initial={reducedMotion ? false : { opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, delay: Math.min((i % 6) * 0.06, 0.35) }}
-            className="group mb-5 break-inside-avoid"
-          >
-            <button
-              type="button"
-              onClick={() => setActive(memory)}
-              className="block w-full overflow-hidden rounded-2xl border border-glass-line text-left shadow-md"
+      {memories.length === 0 ? (
+        <p className="mt-16 text-center text-ink-muted">
+          No memories shared yet — sign in to upload the first frame.
+        </p>
+      ) : (
+        <div className="mt-12 columns-1 gap-5 sm:columns-2 lg:columns-3">
+          {memories.map((memory, i) => (
+            <motion.figure
+              key={memory.id}
+              initial={reducedMotion ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.45, delay: Math.min((i % 6) * 0.05, 0.25), ease: 'easeOut' }}
+              className="group mb-5 break-inside-avoid"
             >
-              <motion.img
-                layoutId={`memory-${memory.id}`}
-                src={memory.imageUrl}
-                alt={memory.caption}
-                loading="lazy"
-                className="w-full bg-surface-sunken object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-              />
-            </button>
-            <figcaption className="mt-2 px-1 text-sm text-ink-muted">{memory.caption}</figcaption>
-          </motion.figure>
-        ))}
-      </div>
+              <button
+                type="button"
+                onClick={() => setActive(memory)}
+                className="block w-full overflow-hidden rounded-2xl border border-glass-line text-left shadow-md"
+              >
+                <img
+                  src={memory.imageUrl}
+                  alt={memory.caption}
+                  loading="lazy"
+                  className="w-full bg-surface-sunken object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                />
+              </button>
+              <figcaption className="mt-2 px-1 text-sm text-ink-muted">{memory.caption}</figcaption>
+            </motion.figure>
+          ))}
+        </div>
+      )}
 
       <AnimatePresence>
         {active ? <Lightbox memory={active} onClose={() => setActive(null)} /> : null}

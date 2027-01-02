@@ -200,10 +200,10 @@
 /* faceted "cut gem" light-catch for gold CTAs / chips */
 @utility facet-gold {
   background:
-    conic-gradient(from 210deg at 25% 20%, oklch(1 0 0 / 0.35), transparent 26%),
-    conic-gradient(from 30deg at 75% 80%, oklch(1 0 0 / 0.18), transparent 22%),
-    linear-gradient(135deg, var(--gold) 0%, var(--gold-strong) 55%, var(--gold) 100%);
-  color: oklch(0.2 0.04 75);
+    conic-gradient(from 210deg at 25% 20%, oklch(1 0 0 / 0.38), transparent 26%),
+    conic-gradient(from 30deg at 75% 80%, oklch(1 0 0 / 0.2), transparent 22%),
+    linear-gradient(135deg, var(--gold-soft) 0%, var(--gold) 52%, var(--gold-strong) 100%);
+  color: oklch(0.18 0.04 75);
 }
 
 /* faceted crimson surface (mirrors the ITI logo's two-tone diamonds) */

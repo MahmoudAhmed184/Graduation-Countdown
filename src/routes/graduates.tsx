@@ -41,13 +41,18 @@ function GraduatesPage() {
   const [query, setQuery] = useState(q ?? '')
   const first = useRef(true)
   useEffect(() => {
+    setQuery(q ?? '')
+  }, [q])
+  useEffect(() => {
     if (first.current) {
       first.current = false
       return
     }
+    const trimmed = query.trim()
+    if (trimmed === (q ?? '')) return
     const timer = setTimeout(() => {
       void navigate({
-        search: (prev) => ({ ...prev, q: query.trim() || undefined }),
+        search: (prev) => ({ ...prev, q: trimmed || undefined }),
         replace: true,
       })
     }, 250)
@@ -61,7 +66,16 @@ function GraduatesPage() {
         The directory
       </p>
       <SplitHeadline className="font-display text-5xl font-semibold text-balance sm:text-6xl">
-        110 names worth <span className="text-foil">remembering</span>.
+        {graduates.length > 0 ? (
+          <>
+            {graduates.length} {graduates.length === 1 ? 'name' : 'names'} worth{' '}
+            <span className="text-foil">remembering</span>.
+          </>
+        ) : (
+          <>
+            Names worth <span className="text-foil">remembering</span>.
+          </>
+        )}
       </SplitHeadline>
 
       <div className="mt-10 flex flex-wrap items-center gap-3">
@@ -99,16 +113,15 @@ function GraduatesPage() {
         </div>
       </div>
 
-      <motion.ul layout className="mt-12 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="mt-12 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
         <AnimatePresence mode="popLayout">
           {graduates.map((graduate, i) => (
             <motion.li
               key={graduate.slug}
-              layout
-              initial={reducedMotion ? false : { opacity: 0, scale: 0.92, y: 18 }}
+              initial={reducedMotion ? false : { opacity: 0, scale: 0.94, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.35, delay: Math.min(i * 0.03, 0.5) }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.28, delay: Math.min(i * 0.015, 0.22), ease: 'easeOut' }}
             >
               <Link
                 to="/graduate/$slug"
@@ -133,12 +146,18 @@ function GraduatesPage() {
             </motion.li>
           ))}
         </AnimatePresence>
-      </motion.ul>
+      </ul>
 
       {graduates.length === 0 ? (
         <p className="mt-16 text-center text-ink-muted">
-          No graduates match “{q}”{track ? ` in ${trackMeta[track].label}` : ''}. Try another
-          name.
+          {q || track ? (
+            <>
+              No graduates match “{q ?? ''}”{track ? ` in ${trackMeta[track].label}` : ''}. Try
+              another search.
+            </>
+          ) : (
+            'The graduate directory is getting ready — check back soon.'
+          )}
         </p>
       ) : null}
     </div>

@@ -28,19 +28,22 @@ export function SplitHeadline({
 
       const split = SplitText.create(ref.current, {
         type: 'lines,chars',
-        linesClass: 'overflow-hidden',
-      })
-      gsap.from(split.chars, {
-        yPercent: 115,
-        opacity: 0,
-        stagger: 0.018,
-        duration: 0.85,
-        ease: 'power3.out',
-        delay,
+        linesClass: 'overflow-y-clip pb-[0.12em] -mb-[0.12em]',
+        autoSplit: true,
+        onSplit(self) {
+          return gsap.from(self.chars, {
+            yPercent: 115,
+            opacity: 0,
+            stagger: 0.018,
+            duration: 0.85,
+            ease: 'power3.out',
+            delay,
+          })
+        },
       })
       return () => split.revert()
     },
-    { scope: ref },
+    { scope: ref, dependencies: [delay] },
   )
 
   return (

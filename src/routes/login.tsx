@@ -57,10 +57,12 @@ function LoginPage() {
               We sent a magic sign-in link to <span className="text-ink">{email.trim()}</span>. It
               expires in 15 minutes and works once.
             </p>
-            <p className="mt-4 rounded-xl border border-border bg-surface-sunken px-4 py-3 text-sm text-ink-muted">
-              In development, the link is printed to the dev-server terminal instead of being
-              emailed.
-            </p>
+            {import.meta.env.DEV ? (
+              <p className="mt-4 rounded-xl border border-border bg-surface-sunken px-4 py-3 text-sm text-ink-muted">
+                In development, the link is printed to the dev-server terminal instead of being
+                emailed.
+              </p>
+            ) : null}
             <button
               type="button"
               onClick={() => {

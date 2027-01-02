@@ -1,5 +1,5 @@
 import { Link, useRouter } from '@tanstack/react-router'
-import { LayoutDashboard, LogOut, Shield, Users } from 'lucide-react'
+import { LayoutDashboard, LogIn, LogOut, Shield, Users } from 'lucide-react'
 
 import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar.tsx'
 import {
@@ -33,11 +33,11 @@ function initials(name: string) {
 
 export function SiteHeader({ session }: { session: { user: SessionUser } | null }) {
   return (
-    <header className="fixed inset-x-0 top-4 z-40 px-4">
-      <div className="glass mx-auto flex h-14 max-w-5xl items-center justify-between rounded-2xl pr-3 pl-4">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
+    <header className="fixed inset-x-0 top-4 z-40 px-3 sm:px-4">
+      <div className="glass mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 rounded-2xl pr-2.5 pl-3.5 sm:pr-3 sm:pl-4">
+        <Link to="/" aria-label="ITI Class of 2026 home" className="flex shrink-0 items-center gap-2.5">
           <img src="/logo.png" alt="ITI logo" className="h-8 w-auto" />
-          <span className="hidden font-display text-lg leading-none font-semibold tracking-tight whitespace-nowrap min-[480px]:block">
+          <span className="hidden font-display text-lg leading-none font-semibold tracking-tight whitespace-nowrap sm:block">
             Class of <span className="text-crimson">2026</span>
           </span>
         </Link>
@@ -48,7 +48,11 @@ export function SiteHeader({ session }: { session: { user: SessionUser } | null 
               key={link.to}
               to={link.to}
               activeOptions={{ exact: 'exact' in link && link.exact }}
-              className="rounded-full px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink sm:px-3"
+              className={
+                link.to === '/'
+                  ? 'hidden rounded-full px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink min-[460px]:inline-block sm:px-3'
+                  : 'rounded-full px-2 py-1.5 text-[13px] font-medium whitespace-nowrap text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink sm:px-3 sm:text-sm'
+              }
               activeProps={{ className: 'text-crimson hover:text-crimson' }}
             >
               {link.label}
@@ -60,12 +64,21 @@ export function SiteHeader({ session }: { session: { user: SessionUser } | null 
           {session ? (
             <AccountMenu user={session.user} />
           ) : (
-            <Link
-              to="/login"
-              className="facet-crimson ml-1 hidden rounded-full px-4 py-1.5 text-sm font-semibold shadow-md transition-transform hover:scale-[1.04] active:scale-95 sm:block"
-            >
-              Sign in
-            </Link>
+            <>
+              <Link
+                to="/login"
+                aria-label="Sign in"
+                className="facet-crimson ml-0.5 grid size-8 shrink-0 place-items-center rounded-full shadow-md transition-transform hover:scale-[1.04] active:scale-95 sm:hidden"
+              >
+                <LogIn className="size-4" aria-hidden />
+              </Link>
+              <Link
+                to="/login"
+                className="facet-crimson ml-1 hidden rounded-full px-4 py-1.5 text-sm font-semibold shadow-md transition-transform hover:scale-[1.04] active:scale-95 sm:block"
+              >
+                Sign in
+              </Link>
+            </>
           )}
         </nav>
       </div>

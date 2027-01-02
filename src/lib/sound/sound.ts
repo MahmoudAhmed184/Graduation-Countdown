@@ -74,9 +74,14 @@ export function playSfx(name: SpriteName) {
 }
 
 const AMBIENT_VOLUME = 0.22
+let ambientPauseTimer: ReturnType<typeof setTimeout> | null = null
 
 export function startAmbient() {
   if (!useSoundStore.getState().enabled) return
+  if (ambientPauseTimer) {
+    clearTimeout(ambientPauseTimer)
+    ambientPauseTimer = null
+  }
   ensureAudio()
   if (!ambient) return
   if (!ambient.playing()) ambient.play()
@@ -86,7 +91,11 @@ export function startAmbient() {
 export function stopAmbient() {
   if (!ambient?.playing()) return
   ambient.fade(ambient.volume(), 0, 800)
-  setTimeout(() => ambient?.pause(), 850)
+  if (ambientPauseTimer) clearTimeout(ambientPauseTimer)
+  ambientPauseTimer = setTimeout(() => {
+    ambientPauseTimer = null
+    ambient?.pause()
+  }, 850)
 }
 
 export function duckAmbient() {

@@ -37,7 +37,8 @@ export const Route = createFileRoute('/')({
 /** dev-only countdown override: `?target=now+10s` or any ISO date */
 function parseTargetOverride(override: string | undefined, serverNow: number): number | null {
   if (!override) return null
-  const relative = /^now\+(\d+)s$/.exec(override)
+  // URL decoding turns `+` into a space in query strings
+  const relative = /^now[+ ](\d+)s$/.exec(override)
   if (relative) return serverNow + Number(relative[1]) * 1000
   const parsed = Date.parse(override)
   return Number.isNaN(parsed) ? null : parsed
@@ -76,11 +77,11 @@ function LandingPage() {
 
   return (
     <>
-      <section className="relative flex min-h-screen flex-col overflow-hidden">
+      <section className="relative isolate flex min-h-screen flex-col overflow-hidden">
         <HeroPoster />
         <HeroCanvas />
 
-      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-8 px-6 pt-36 pb-16 text-center">
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-6 pt-28 pb-10 text-center">
         <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-ink-muted">
           <span className="size-1.5 rounded-full bg-gold" aria-hidden />
           {intakeName}
@@ -131,7 +132,7 @@ function LandingPage() {
         )}
       </div>
 
-        <div className="flex justify-center pb-8">
+        <div className="flex justify-center pb-6">
           <ChevronDown className="size-6 animate-bounce text-ink-muted" aria-hidden />
         </div>
       </section>

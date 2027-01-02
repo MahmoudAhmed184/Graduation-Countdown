@@ -17,8 +17,10 @@ export function RevealMessage({ intakeName }: { intakeName: string }) {
 
       const headline = ref.current.querySelector('[data-reveal-headline]')
       const rest = ref.current.querySelectorAll('[data-reveal-rest]')
-      if (headline) {
-        const split = SplitText.create(headline, { type: 'words' })
+      const split = headline
+        ? SplitText.create(headline, { type: 'words', autoSplit: true })
+        : null
+      if (split) {
         gsap.from(split.words, {
           y: 46,
           opacity: 0,
@@ -28,6 +30,7 @@ export function RevealMessage({ intakeName }: { intakeName: string }) {
         })
       }
       gsap.from(rest, { y: 24, opacity: 0, stagger: 0.14, duration: 0.7, delay: 0.7 })
+      return () => split?.revert()
     },
     { scope: ref },
   )
