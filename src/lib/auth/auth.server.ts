@@ -1,11 +1,9 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { magicLink } from 'better-auth/plugins/magic-link'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 
 import { db } from '#/db/index.ts'
 import * as schema from '#/db/schema.ts'
-import { sendEmail } from '#/lib/email/index.ts'
 
 const baseURL = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000'
 const trustedOrigins = [
@@ -34,7 +32,24 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins: [...new Set(trustedOrigins)],
   database: drizzleAdapter(db, { provider: 'sqlite', schema }),
-  // Passwords are never used — magic link only. No email/password provider.
+  // Pre-registered roster only: Google signs users in and links to existing
+  // rows even before emailVerified is flipped locally (Google verifies email).
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ['google'],
+      requireLocalEmailVerified: false,
+    },
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID ?? '',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
+      disableSignUp: true,
+      disableImplicitSignUp: true,
+      prompt: 'select_account',
+    },
+  },
   user: {
     // Extra columns live on our `user` table. `input: false` stops clients from
     // ever setting them through auth endpoints.
@@ -48,27 +63,6 @@ export const auth = betterAuth({
     },
   },
   plugins: [
-    magicLink({
-      // Accounts are created by the admin — never self-signup.
-      disableSignUp: true,
-      // 15 minutes, single-use (token consumed atomically on first verify).
-      expiresIn: 900,
-      sendMagicLink: async ({ email, url }) => {
-        await sendEmail({
-          to: email,
-          subject: 'Your ITI Graduation sign-in link',
-          text: [
-            'Welcome back to the ITI Graduation platform.',
-            '',
-            'Click the link below to sign in — it expires in 15 minutes and can be used once:',
-            '',
-            url,
-            '',
-            "If you didn't request this, you can safely ignore this email.",
-          ].join('\n'),
-        })
-      },
-    }),
     // MUST be last: bridges Better Auth's Set-Cookie into TanStack Start.
     tanstackStartCookies(),
   ],

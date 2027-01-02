@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 /**
- * Better Auth catch-all. Serves every `/api/auth/*` endpoint (sign-in,
- * magic-link verify, get-session, sign-out, …) over GET and POST. The auth
+ * Better Auth catch-all. Serves every `/api/auth/*` endpoint (Google OAuth
+ * sign-in & callback, get-session, sign-out, …) over GET and POST. The auth
  * instance is imported dynamically so it never enters the client bundle.
  */
 export const Route = createFileRoute('/api/auth/$')({

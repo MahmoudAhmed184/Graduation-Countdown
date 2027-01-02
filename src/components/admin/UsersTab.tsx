@@ -1,16 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
 import {
   Ban,
   CheckCircle2,
   FileUp,
   Loader2,
-  Mail,
   MoreHorizontal,
   Pencil,
   Plus,
   Search,
-  Send,
   UploadCloud,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -47,7 +45,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#
 import { TRACKS } from '#/db/schema.ts'
 import type { Role } from '#/db/schema.ts'
 import { cn } from '#/lib/utils.ts'
-import { createUser, importUsersCsv, listUsers, sendInvites, setUserActive, updateUser } from '#/server/admin.ts'
+import { createUser, importUsersCsv, listUsers, setUserActive, updateUser } from '#/server/admin.ts'
 
 import type { AdminUser } from './shared.ts'
 import { errText } from './shared.ts'
@@ -79,9 +77,6 @@ export function UsersTab({
   const [role, setRole] = useState<'all' | Role>('all')
   const [track, setTrack] = useState<'all' | Track>('all')
   const [includeInactive, setIncludeInactive] = useState(false)
-
-  const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [inviting, setInviting] = useState(false)
 
   const [userDialog, setUserDialog] = useState<
     { mode: 'create' } | { mode: 'edit'; user: AdminUser } | null
@@ -127,38 +122,6 @@ export function UsersTab({
     await onUsersChanged()
   }
 
-  const allSelected = users.length > 0 && users.every((u) => selected.has(u.id))
-  const someSelected = selected.size > 0
-
-  function toggleAll() {
-    setSelected(allSelected ? new Set() : new Set(users.map((u) => u.id)))
-  }
-  function toggleOne(id: string) {
-    setSelected((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
-  async function invite(ids: string[]) {
-    if (ids.length === 0) return
-    setInviting(true)
-    try {
-      const res = await sendInvites({ data: { userIds: ids } })
-      if (res.sent > 0) toast.success(`Sent ${res.sent} invite${res.sent === 1 ? '' : 's'}`)
-      if (res.failed.length > 0) {
-        toast.error(`${res.failed.length} failed: ${res.failed.map((f) => f.email).join(', ')}`)
-      }
-      setSelected(new Set())
-    } catch (err) {
-      toast.error(errText(err))
-    } finally {
-      setInviting(false)
-    }
-  }
-
   async function toggleActive(u: AdminUser) {
     try {
       await setUserActive({ data: { id: u.id, isActive: !u.isActive } })
@@ -168,8 +131,6 @@ export function UsersTab({
       toast.error(errText(err))
     }
   }
-
-  const selectedList = useMemo(() => [...selected], [selected])
 
   return (
     <div className="mt-8 space-y-5">
@@ -235,15 +196,6 @@ export function UsersTab({
         >
           <FileUp className="size-4" /> Import CSV
         </button>
-        <button
-          type="button"
-          onClick={() => invite(selectedList)}
-          disabled={!someSelected || inviting}
-          className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-sunken disabled:pointer-events-none disabled:opacity-50"
-        >
-          {inviting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-          Send invites{someSelected ? ` (${selected.size})` : ''}
-        </button>
         {loading ? <Loader2 className="size-4 animate-spin text-ink-muted" /> : null}
       </div>
 
@@ -252,15 +204,6 @@ export function UsersTab({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-10">
-                <input
-                  type="checkbox"
-                  aria-label="Select all"
-                  checked={allSelected}
-                  onChange={toggleAll}
-                  className="size-4 accent-crimson"
-                />
-              </TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
@@ -273,22 +216,13 @@ export function UsersTab({
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="py-12 text-center text-ink-muted">
+                <TableCell colSpan={7} className="py-12 text-center text-ink-muted">
                   No users match these filters.
                 </TableCell>
               </TableRow>
             ) : (
               users.map((u) => (
                 <TableRow key={u.id} className={cn(!u.isActive && 'opacity-60')}>
-                  <TableCell>
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${u.name}`}
-                      checked={selected.has(u.id)}
-                      onChange={() => toggleOne(u.id)}
-                      className="size-4 accent-crimson"
-                    />
-                  </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <AvatarFrame src={null} alt={u.name} className="size-8 shrink-0" />
@@ -352,9 +286,6 @@ export function UsersTab({
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onSelect={() => setUserDialog({ mode: 'edit', user: u })}>
                           <Pencil className="size-4" /> Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => invite([u.id])} disabled={!u.isActive}>
-                          <Mail className="size-4" /> Send invite
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem

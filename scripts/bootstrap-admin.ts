@@ -3,8 +3,8 @@ import { config } from 'dotenv'
 /**
  * Bootstrap (or promote) the first admin user against WHATEVER DATABASE_URL
  * points at — including a production Turso database. This is how the very first
- * admin gets in: sign-up is disabled, so the admin row must exist before anyone
- * can request a magic link.
+ * admin gets in: sign-up is disabled, so the admin row must exist before they
+ * can sign in with Google.
  *
  * Unlike scripts/seed.ts, this makes NO assumption about the database being a
  * local file. It is idempotent: run it repeatedly and you always end up with
@@ -56,5 +56,5 @@ if (existing.length > 0) {
   console.log(`Created admin user: ${email}`)
 }
 
-console.log('Done. Request a magic link for this address to sign in.')
+console.log('Done. Sign in with Google using this email address.')
 process.exit(0)

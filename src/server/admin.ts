@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { and, asc, eq, inArray, isNotNull, like, ne, or, sql } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, like, ne, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { db } from '#/db/index.ts'
@@ -502,57 +502,6 @@ export const importUsersCsv = createServerFn({ method: 'POST' })
     }
 
     return { created: toInsert.length, skipped }
-  })
-
-/* ------------------------------------------------------------------ *
- * Invites — mint a magic-link sign-in email per selected user.
- * ------------------------------------------------------------------ */
-
-export const sendInvites = createServerFn({ method: 'POST' })
-  .middleware([adminOnly])
-  .validator(
-    z.object({
-      userIds: z.array(z.string().min(1)).min(1, 'Select at least one user').max(120),
-    }),
-  )
-  .handler(async ({ data }) => {
-    const { auth } = await import('#/lib/auth/auth.server.ts')
-    const { getRequest } = await import('@tanstack/react-start/server')
-    const headers = getRequest().headers
-
-    const targets = await db
-      .select({ id: user.id, email: user.email, isActive: user.isActive })
-      .from(user)
-      .where(inArray(user.id, data.userIds))
-    const byId = new Map(targets.map((t) => [t.id, t]))
-
-    let sent = 0
-    const failed: { email: string; reason: string }[] = []
-
-    for (const id of data.userIds) {
-      const target = byId.get(id)
-      if (!target) {
-        failed.push({ email: id, reason: 'user not found' })
-        continue
-      }
-      if (!target.isActive) {
-        failed.push({ email: target.email, reason: 'account is deactivated' })
-        continue
-      }
-      try {
-        // Triggers the magic-link plugin's sendMagicLink → sendEmail (console
-        // driver prints the link to the dev terminal).
-        await auth.api.signInMagicLink({
-          body: { email: target.email, callbackURL: '/dashboard' },
-          headers,
-        })
-        sent += 1
-      } catch (e) {
-        failed.push({ email: target.email, reason: e instanceof Error ? e.message : 'failed to send' })
-      }
-    }
-
-    return { sent, failed }
   })
 
 /* ------------------------------------------------------------------ *

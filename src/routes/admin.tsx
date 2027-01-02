@@ -42,8 +42,8 @@ function AdminPage() {
         Run the <span className="text-foil">show</span>.
       </h1>
       <p className="mt-4 max-w-prose text-lg text-ink-muted">
-        Manage graduates and staff, import rosters, invite everyone in, curate badge types, and set
-        the date the whole countdown points to.
+        Manage graduates and staff, import rosters, curate badge types, and set the date the whole
+        countdown points to.
       </p>
 
       <Tabs value={tab} onValueChange={setTab} className="mt-10">
@@ -60,8 +60,8 @@ function AdminPage() {
 
         <TabsContent value="users">
           <p className="mt-6 rounded-xl border border-border bg-surface-sunken px-4 py-2.5 text-sm text-ink-muted">
-            Invites send a one-tap magic link by email. Resend’s free tier caps at 100 emails/day —
-            batch large cohorts across a few days.
+            Users sign in with Google using the exact email address added here. Unregistered emails
+            are rejected automatically.
           </p>
           <UsersTab initialUsers={users} onUsersChanged={refresh} />
         </TabsContent>

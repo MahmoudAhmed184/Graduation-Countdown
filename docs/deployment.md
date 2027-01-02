@@ -1,7 +1,7 @@
 # Deployment runbook
 
 Production wiring for the ITI Graduation Celebration Platform: **Turso** (database),
-**Resend** (email), **Vercel Blob** (uploads), on **Vercel** (hosting).
+**Google OAuth** (sign-in), **Vercel Blob** (uploads), on **Vercel** (hosting).
 
 Local development needs none of this — see the [README](../README.md#getting-started).
 This document is the one-time production setup plus the per-deploy checklist.
@@ -48,19 +48,21 @@ corepack pnpm bootstrap:admin
 
 ---
 
-## 2. Resend (email)
+## 2. Google OAuth (sign-in)
 
-Magic-link sign-in and admin invites deliver through Resend.
+Users sign in with Google via Better Auth (`disableSignUp: true` + `disableImplicitSignUp: true`
+— only pre-registered emails in the `user` table can sign in).
 
-1. Create an API key at <https://resend.com/api-keys> → `RESEND_API_KEY` (`re_…`).
-2. Verify your sending domain (Domains → add DNS records), then set the sender:
-   `EMAIL_FROM="ITI Graduation <noreply@your-domain>"`. Until a domain is verified
-   you can only send from `onboarding@resend.dev`.
-3. Set `EMAIL_DRIVER=resend` (the default `console` just prints links to the log).
-
-> **Free-tier limit: 100 emails/day.** Each selected user in an invite batch is one
-> email — batches larger than that will start returning per-recipient failures in
-> the admin "send invites" report. Split large cohorts across days or upgrade the plan.
+1. Open [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials).
+2. Configure the OAuth consent screen (**External** for personal Gmail accounts, or Internal for Workspace).
+3. Create an **OAuth client ID** (type: **Web application**).
+4. Add authorized JavaScript origins:
+   - `http://localhost:3000`
+   - `https://<your-production-domain>`
+5. Add authorized redirect URIs:
+   - `http://localhost:3000/api/auth/callback/google`
+   - `https://<your-production-domain>/api/auth/callback/google`
+6. Copy the Client ID and Client Secret → `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 
 ---
 
@@ -94,9 +96,8 @@ Set these in **Project → Settings → Environment Variables** (Production scop
 | `SITE_URL` | Canonical public origin, e.g. `https://grad.iti.gov.eg` — used for absolute OG/share URLs |
 | `BETTER_AUTH_SECRET` | Generate with `openssl rand -hex 32` — **unique per environment, keep secret** |
 | `BETTER_AUTH_URL` | Production origin (same as `SITE_URL`), e.g. `https://grad.iti.gov.eg` |
-| `EMAIL_DRIVER` | `resend` |
-| `RESEND_API_KEY` | `re_…` (from step 2) |
-| `EMAIL_FROM` | `ITI Graduation <noreply@your-domain>` |
+| `GOOGLE_CLIENT_ID` | Google OAuth 2.0 Client ID (from step 2) |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth 2.0 Client Secret (from step 2) |
 | `STORAGE_DRIVER` | `vercel-blob` |
 | `BLOB_READ_WRITE_TOKEN` | Blob token (from step 3) — often auto-injected once the store is connected |
 
@@ -112,13 +113,12 @@ function, including the traced satori fonts and the `@resvg` native binary).
 ### Post-deploy checklist
 
 1. **Bootstrap admin** — run the `bootstrap:admin` command from step 1 (once).
-2. **Sign in** — visit `/login`, request a link for the admin address, confirm the
-   Resend email arrives (branded template with the gold button) and signs you in.
-3. **Admin panel** — open `/dashboard`; confirm the admin tabs load.
-4. **CSV import** — import the student roster (Users tab).
-5. **Send invites** — select users and send; confirm the sent/failed report and that
-   real magic-link emails arrive.
-6. **OG preview** — paste a graduate card URL (`https://<domain>/graduate/<slug>`)
+2. **Sign in** — visit `/login`, click **Continue with Google** using the admin address,
+   and confirm it signs you in to `/dashboard`.
+3. **Admin panel** — open `/admin`; confirm the admin tabs load.
+4. **CSV import** — import the student roster (Users tab). Users can sign in with Google
+   using the exact email address imported.
+5. **OG preview** — paste a graduate card URL (`https://<domain>/graduate/<slug>`)
    into the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) and
    confirm the 1200×630 card renders with fonts and the graduate's photo/initials.
 
